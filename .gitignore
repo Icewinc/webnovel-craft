@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 本地配置与校准产物（每个人阈值不同，不入库）
+style/
+fingerprint.json
+*.local.json
+
+# 编辑器与系统
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# 你自己的小说正文与项目文件——这个仓库只放方法论，不放作品
+正文/
+前情日志.md
+bible.md
+00_大纲*.md

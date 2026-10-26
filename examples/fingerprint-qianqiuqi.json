@@ -1,0 +1,31 @@
+{
+  "chapter_words": {
+    "min": 2400,
+    "max": 4136,
+    "target": 3135
+  },
+  "paragraph_words": {
+    "min": 28.1,
+    "max": 55.5,
+    "cv_min": 0.5
+  },
+  "short_paragraph_ratio": {
+    "min": 0.055,
+    "max": 0.207
+  },
+  "dialogue_ratio": {
+    "min": 0.077,
+    "max": 0.355
+  },
+  "ellipsis_per_kilo": {
+    "min": 2.49,
+    "max": 10.39
+  },
+  "exclamation_per_kilo": {
+    "max": 5.38
+  },
+  "double_exclamation_max": 0,
+  "quote_style": "curly",
+  "bridge_templates_max": 0,
+  "not_a_but_b_max": 2
+}
