@@ -96,6 +96,23 @@ class StoryctlSmokeTest(unittest.TestCase):
             self.assertFalse(json.loads(out.stdout)["ok"])
 
 
+class PortabilityTest(unittest.TestCase):
+    """仓库里不许出现写死的家目录路径，也不许滴水不漏地只在自己机器上能跑。"""
+
+    def test_no_absolute_home_paths(self):
+        offenders = []
+        for path in ROOT.rglob("*"):
+            if not path.is_file() or path.suffix not in (".md", ".py", ".json", ".yml", ".tmpl"):
+                continue
+            if ".git" in path.parts or path.resolve() == Path(__file__).resolve():
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for marker in ("/Users/", "/home/", "C:\\Users"):
+                if marker in text:
+                    offenders.append(f"{path.relative_to(ROOT)} 含 {marker}")
+        self.assertEqual(offenders, [])
+
+
 class RedLinesTest(unittest.TestCase):
     def test_default_red_lines_is_valid_json(self):
         path = ROOT / "core" / "red-lines.default.json"

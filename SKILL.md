@@ -24,6 +24,7 @@ description: 中文长篇连载的写作工程：把已有文本抽象成文风�
 | 用 Flash / 小参数量模型写 | 读 `references/models.md`，把规则改写成硬约束 |
 | 只想把某人的文风抽象成规范 | 只做第一步，产出 style guide 即可 |
 | 已写几十章，要管进度 / 查章 / 出阅读版 | 用 `scripts/storyctl.py`，契约见 `core/output-contract.md` |
+| 想让 agent 分角色干活（规划 / 写作 / 审稿 / 精修 / 拆文各管一块） | 装 [skills/](skills/README.md) 里的分体技能 |
 
 ## 三条铁律
 

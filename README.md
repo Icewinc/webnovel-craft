@@ -92,6 +92,7 @@ webnovel-craft/
 │   ├── review-rubric.md             # 审稿五道门
 │   └── output-contract.md           # 书目录 / 命名 / 交付契约
 ├── references/                 # 方法论（按需读）
+├── skills/                     # 五个分体技能：plan / write / review / polish / study
 ├── scripts/
 │   ├── check_prose.py          # 文风建模与节奏检查
 │   └── storyctl.py             # status/check/render/calibrate/titles/manifest
@@ -154,6 +155,8 @@ core/red-lines.default.json    仓库默认值（任何人都能用）
 - `<project>/.agents/skills/webnovel-craft/`
 
 放进之后，提到“续写”“贴文风”“去 AI 味”“长篇连载”时会被自动加载。`references/` 与 `core/` 下的文档按需读取，不占常驻上下文。
+
+也可以用 [skills/](skills/README.md) 里的五个分体技能（plan / write / review / polish / study），每个只加载自己那一块，上下文更省。它们共用同一套 `core/`，改规则只改一处。
 
 ## 适用范围与边界
 
