@@ -1,0 +1,32 @@
+{
+  "book": {
+    "title": "示例书名",
+    "baseDir": "书名",
+    "scriptPath": "webnovel-craft/scripts/storyctl.py",
+    "coreDir": "webnovel-craft/core",
+    "writeSkillDir": "webnovel-craft/skills/write",
+    "reviewSkillDir": "webnovel-craft/skills/review",
+    "polishSkillDir": "webnovel-craft/skills/polish",
+    "dashboardId": "示例批次",
+    "dashboardTitle": "第 001-002 章 · 示例批次"
+  },
+  "range": { "from": 1, "to": 2 },
+  "chapters": [
+    {
+      "num": 1,
+      "filename": "第001章_灶上的粥.md",
+      "title": "灶上的粥",
+      "craftFile": "core/author-profile.md#6-生活流占多大比重",
+      "functionDesc": "生活截面：用一顿早饭交代主角的处境和手艺，不推主线。",
+      "outline": "必发生：粥涨价、主角算账、邻居来赊。禁止发生：任何打斗。停笔点：他把最后一勺分给邻居。章尾新债：米缸见底。"
+    },
+    {
+      "num": 2,
+      "filename": "第002章_二十文一天.md",
+      "title": "二十文一天",
+      "craftFile": "core/author-profile.md#2-智斗留多少破绽",
+      "functionDesc": "智斗小胜：主角靠价格和一点点错判赢下第一单活。",
+      "outline": "必发生：接活、算错一笔、被扣钱、用另一件活补回来。禁止发生：外挂解决。停笔点：他数着二十文没说话。章尾新债：雇他的人来历不明。"
+    }
+  ]
+}

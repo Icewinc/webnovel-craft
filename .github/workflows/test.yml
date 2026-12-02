@@ -1,0 +1,32 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 冒烟测试（storyctl 全子命令 + 红线清单自检）
+        run: python -m unittest discover -s tests -v
+
+      - name: 文风校准脚本能跑通
+        run: |
+          python scripts/check_prose.py examples/demo-book/正文/ --calibrate \
+            --write-config /tmp/fingerprint.json
+          test -s /tmp/fingerprint.json
+
+      - name: 演示书机检（会话冒烟，不阻断）
+        run: python scripts/storyctl.py status examples/demo-book

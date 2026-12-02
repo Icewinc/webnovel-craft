@@ -1,12 +1,20 @@
 # webnovel-craft
 
-一套给中文长篇连载用的写作工程方法。核心是三件事：**把文风变成能数出来的数字**、**把设定锁进单一事实来源**、**用可执行的规则去掉 AI 腔**。
+一套给中文长篇连载用的写作工程方法。核心是三件事：**把文风变成能数出来的数字**、**把设定锁进单一事实源**、**用可执行的规则去掉 AI 腔**。
 
-不是提示词合集，是一套带检查脚本的流程。
+不是提示词合集，是两套带检查脚本的流程：
+
+| 层 | 管什么 | 工具 |
+|---|---|---|
+| 建模层 | 像不像那个人写的 | `scripts/check_prose.py` — 六维采样、文风指纹、去 AI 味 |
+| 成书层 | 写长了会不会崩 | `scripts/storyctl.py` — 目录契约、红线机检、阅读版、批次 manifest |
 
 ```bash
 python3 scripts/check_prose.py 你的章节.txt --calibrate
+python3 scripts/storyctl.py status "你的书/"
 ```
+
+两个脚本都只依赖 Python 标准库，无需安装。
 
 ---
 
@@ -18,8 +26,6 @@ python3 scripts/check_prose.py 你的章节.txt --calibrate
 2. **崩**。写到几十章后人物前后不一、伏笔埋了忘、设定自相矛盾。
 3. **假**。每段长度接近、每句都完整、情绪都解释清楚——读不进去，但说不清哪里不对。
 
-这三个问题各有对应的解法，都在这个仓库里：
-
 | 问题 | 解法 | 文档 |
 |---|---|---|
 | 不像 | 六维采样，产出可量化的文风指纹 | [voice-fingerprint](references/voice-fingerprint.md) |
@@ -28,24 +34,75 @@ python3 scripts/check_prose.py 你的章节.txt --calibrate
 | 规模化 | 写手→审稿→修订的批次闭环 | [batch-loop](references/batch-loop.md) |
 | 模型差异 | 旗舰档给原则，Flash 档给清单 | [models](references/models.md) |
 
-## 快速开始
+---
 
-**先校准，再写作。**
+## 三种入口
+
+### 一、已经在连载，只想治 AI 味
 
 ```bash
-# 1. 从你的参考文本（人类作品）算出真实基线
-python3 scripts/check_prose.py 参考文本.txt --calibrate --write-config fingerprint.json
+# 从你自己已交付的正文测真实基线（别用别人的数字）
+python3 scripts/check_prose.py 正文/ --calibrate --write-config style/fingerprint.json
 
-# 2. 按这套基线检查新稿
-python3 scripts/check_prose.py 新章节.txt --config fingerprint.json
+# 按这套基线检查新章节
+python3 scripts/check_prose.py 新章节.txt --config style/fingerprint.json
 
-# 3. 批量看趋势
-python3 scripts/check_prose.py 正文/ --config fingerprint.json --md > 报告.md
+# 配合红线清单，逐条扫套话与结构问题
+python3 scripts/storyctl.py check 正文/第204章_章名.md
 ```
 
-脚本输出章字数、段均字数、段长变异系数、短段占比、对话占比、标点密度，并检出桥接模板、对仗句式、公文词、空比喻等 AI 腔特征。红灯项必改，黄灯项看上下文。
+`check_prose` 量的是**节奏**（段长分布、变异系数、对话占比、标点密度）；`storyctl check` 抓的是**具体病灶**（“眼底”“一抹”“空气凝固”这类套话，以及字数、标点配平、章名对仗）。前者告诉你“哪里不像人”，后者告诉你“哪一句要改”。
 
-只依赖 Python 标准库，无需安装。
+### 二、要开一本新书
+
+```bash
+# 1. 按 core/output-contract.md 的契约建目录
+#    书名/{00_作品卡.md, 正文/, 大纲/, 设定/, 追踪/, 阅读版/}
+
+# 2. 填自己的作者圣经（12 条，只能从你打回重写的理由里长出来）
+cp core/author-profile.template.md core/author-profile.md
+
+# 3. 盘点、机检、出阅读版
+python3 scripts/storyctl.py status "书名/"
+python3 scripts/storyctl.py check "书名/正文/"
+python3 scripts/storyctl.py render 书名/正文/第001章_章名.md 书名/阅读版/第001章_章名.html
+```
+
+### 三、批量出 10 章以上
+
+用 manifest 把“这批要写什么”固化成数据，再交给工作流：
+
+```bash
+python3 scripts/storyctl.py manifest 大纲/manifest_第204-210章.json
+```
+
+manifest 至少写清每章的**必发生 / 禁止发生 / 停笔点 / 章尾新债**。细纲模板见 [templates/outline-batch.md](templates/outline-batch.md)。
+
+---
+
+## 目录
+
+```
+webnovel-craft/
+├── SKILL.md                    # agent 入口：九步工作流
+├── core/                       # 规则核（改这里，不改脚本）
+│   ├── author-profile.template.md   # 作者圣经模板：12 条怎么填
+│   ├── red-lines.default.json       # 红线清单：47 条套话 + 11 条结构检查
+│   ├── chapter-title.md             # 章名法则
+│   ├── review-rubric.md             # 审稿五道门
+│   └── output-contract.md           # 书目录 / 命名 / 交付契约
+├── references/                 # 方法论（按需读）
+├── scripts/
+│   ├── check_prose.py          # 文风建模与节奏检查
+│   └── storyctl.py             # status/check/render/calibrate/titles/manifest
+├── templates/                  # 作品卡 / 细纲 / 审稿报告
+├── examples/
+│   ├── drift-diagnosis.md      # 一次真实的长篇漂移诊断
+│   └── demo-book/              # 能跑通的演示书，CI 就在它上面跑
+└── tests/                      # 冒烟测试
+```
+
+---
 
 ## 一个真实发现
 
@@ -57,7 +114,7 @@ python3 scripts/check_prose.py 正文/ --config fingerprint.json --md > 报告.m
 | 省略号/千字 | 6.0 | 2.9 | 0.1 |
 | 对话占比 | 16% | 38% | 72% |
 
-漂移是**单向、渐进**的：每一批都往前挪一点，任何单章抽查都发现不了。而且变异系数**反而上升**了（0.62 → 0.83），如果不和段均字数一起看，会得出"节奏更丰富了"的错误结论。
+漂移是**单向、渐进**的：每一批都往前挪一点，任何单章抽查都发现不了。而且变异系数**反而上升**了（0.62 → 0.83），如果不和段均字数一起看，会得出“节奏更丰富了”的错误结论。
 
 完整诊断过程见 [examples/drift-diagnosis.md](examples/drift-diagnosis.md)。
 
@@ -65,9 +122,9 @@ python3 scripts/check_prose.py 正文/ --config fingerprint.json --md > 报告.m
 
 **先建模，再动笔。** 没有指纹就开始写，产出的必然是通用腔。建模是一次性成本，收益是每一章都少改一轮。
 
-**伏笔只推进，不泄底。** 所有伏笔进编号账本，写明回收章节和"本批允许推进到哪一步"。没有这一列，助手要么不敢碰，要么一次揭完。
+**伏笔只推进，不泄底。** 所有伏笔进编号账本，写明回收章节和“本批允许推进到哪一步”。没有这一列，助手要么不敢碰，要么一次揭完。
 
-**能数的就写成数字。** "句子要有长短变化"是废话；"连排短句不超过 3 组就要换长句"可执行。"文风要干净"是废话；"省略号每千字 4–10 次"可检查。
+**能数的就写成数字。** “句子要有长短变化”是废话；“连排短句不超过 3 组就要换长句”可执行。“文风要干净”是废话；“省略号每千字 4–10 次”可检查。
 
 ## 关于阈值的警告
 
@@ -75,27 +132,19 @@ python3 scripts/check_prose.py 正文/ --config fingerprint.json --md > 报告.m
 
 阈值取决于具体的作者和题材。凭经验设定的阈值有个真实案例：把段长变异系数的健康下限设成 0.7，结果人类作者的原作中位数是 0.62——被自己的脚本判成 AI 生成。
 
-所以永远先跑 `--calibrate`，拿到样本的真实分布，再设阈值。文档里的所有数字都标了来源，可以作为"如何推导"的示例，不能作为"照此执行"的标准。
+所以永远先跑 `--calibrate`，拿到样本的真实分布，再设阈值。`core/red-lines.default.json` 里的字数区间同理：它来自一本生活流长篇的实测，不是普适标准。用自己的书 calibrate 一遍，再改 `core/red-lines.json`。
 
-## 仓库结构
+## 怎么改自己的规则
+
+三层，从上到下依次覆盖：
 
 ```
-webnovel-craft/
-├── SKILL.md                       # 主入口：九步工作流 + 模型分档
-├── references/
-│   ├── voice-fingerprint.md       # 六维采样、声口卡、盲测校准
-│   ├── bible.md                   # 圣经七节、伏笔账本、续卷关口
-│   ├── de-ai-rules.md             # 九条规则 + 正反例 + 阈值陷阱
-│   ├── batch-loop.md              # 三角色闭环、跨批锚点
-│   └── models.md                  # 旗舰档 vs Flash 档的写法差异
-├── scripts/
-│   └── check_prose.py             # 机械检查 + 校准
-└── examples/
-    ├── drift-diagnosis.md         # 真实漂移诊断
-    └── fingerprint-qianqiuqi.json # 一份校准产物示例
+core/author-profile.md         你的 12 条铁律（个人，不入库）
+core/red-lines.json            你的红线阈值（个人，不入库）
+core/red-lines.default.json    仓库默认值（任何人都能用）
 ```
 
-工作流是九步（第 0 步立项，第 1–8 步建模到记账）。
+`storyctl` 优先读 `core/red-lines.json`，没有才用默认值。这样你升级本仓库时，个人规则不会被覆盖。
 
 ## 作为 skill 使用
 
@@ -104,7 +153,7 @@ webnovel-craft/
 - `~/.agents/skills/webnovel-craft/`
 - `<project>/.agents/skills/webnovel-craft/`
 
-放进之后，提到"续写""贴文风""去 AI 味""长篇连载"时会被自动加载。`references/` 下的文档按需读取，不占常驻上下文。
+放进之后，提到“续写”“贴文风”“去 AI 味”“长篇连载”时会被自动加载。`references/` 与 `core/` 下的文档按需读取，不占常驻上下文。
 
 ## 适用范围与边界
 
@@ -113,6 +162,10 @@ webnovel-craft/
 **不适用**：一次性短文（不划算）、需要严格事实准确性的非虚构（这套方法只管文体）、跨语言仿写（标点密度、段落习惯的基线完全不同）。
 
 **版权**：本仓库只包含方法、统计指标和自己撰写的示例，不包含任何第三方作品原文。仿写他人作品时，产出物的版权状态取决于你的使用方式——个人阅读、公开发布、商业连载的法律边界各不相同，请自行判断。
+
+## 版本与迭代
+
+改动记在 [CHANGELOG.md](CHANGELOG.md)。规则的迭代来自实战：**每写完一批，问一句“这条打回理由是不是所有书都适用”——是就沉淀进 `core/`，不是就留在自己书的作品卡里。** 这是本仓库唯一的增长方式。
 
 ## License
 

@@ -7,7 +7,7 @@
   3. 句式：桥接模板、不是A是B、公文词、空比喻
 
 用法：
-    python3 check_prose.py 章节.txt
+    python3 check_prose.py 章节.txt          # 也支持 .md
     python3 check_prose.py 章节.txt --config style/fingerprint.json
     python3 check_prose.py 目录/ --config style/fingerprint.json --md
     python3 check_prose.py 章节.txt --json
@@ -581,9 +581,12 @@ def main(argv: list[str]) -> int:
         print(f"路径不存在：{target}", file=sys.stderr)
         return 2
 
-    files = sorted(target.glob("*.txt")) if target.is_dir() else [target]
+    if target.is_dir():
+        files = sorted(p for p in target.iterdir() if p.suffix.lower() in (".txt", ".md"))
+    else:
+        files = [target]
     if not files:
-        print(f"目录下没有 .txt 文件：{target}", file=sys.stderr)
+        print(f"目录下没有 .txt / .md 文件：{target}", file=sys.stderr)
         return 2
 
     # 校准模式：不做判定，只给分布与推导阈值

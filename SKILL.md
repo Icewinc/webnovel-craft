@@ -23,6 +23,7 @@ description: 中文长篇连载的写作工程：把已有文本抽象成文风�
 | 已有几百章，担心越写越飘 | 读 `references/bible.md`，补伏笔账本与前情日志 |
 | 用 Flash / 小参数量模型写 | 读 `references/models.md`，把规则改写成硬约束 |
 | 只想把某人的文风抽象成规范 | 只做第一步，产出 style guide 即可 |
+| 已写几十章，要管进度 / 查章 / 出阅读版 | 用 `scripts/storyctl.py`，契约见 `core/output-contract.md` |
 
 ## 三条铁律
 
@@ -135,6 +136,27 @@ python3 <技能目录>/scripts/check_prose.py 批次文件.txt --config style/fi
 - `bible.md` 的伏笔账本更新状态：哪条推进了、推进到哪、下次可以推到哪。
 
 这两步是长篇能写下去的**唯一**保障。跳过它们，20 批之后必然出现"上一章还在重伤的人下一章生龙活虎"。
+
+## 成书层：storyctl
+
+`check_prose.py` 管"像不像"，`storyctl.py` 管"会不会崩"。一本书写到几十章后，用后者：
+
+| 子命令 | 什么时候用 |
+|---|---|
+| `status 书名/` | 每批开写前。正文缺口、阅读版缺口、细纲覆盖到第几章、字数异常章 |
+| `check 正文/路径.md` | 每章交付后。字数/段长/对话占比/标点配平 + 47 条套话红线 + 章名对仗 |
+| `render 输入.md 输出.html` | 每章交付后。米黄纸质阅读版，本地双击可读 |
+| `calibrate 正文/ --write core/profiles/书.json` | 开书时或换风格后。测这本书的真实基线 |
+| `titles 正文/` | 每批收官。所有章名一起看，抓四字对仗和超长 |
+| `manifest 大纲/manifest_N-M.json` | 批量开工前。校验这批的必发生/禁发生/停笔点写全了没 |
+
+三条使用纪律：
+
+1. **`check` 的红灯必须逐条处理**，黄灯要能说出为什么可以留。红灯不清就进审稿，等于让审稿人重复劳动。
+2. **规则改在 `core/`，不改脚本**。默认红线是 `<repo>/core/red-lines.default.json`；自己的口味写进 `core/red-lines.json`，脚本会自动优先读它。这样升级仓库不会冲掉个人规则。
+3. **阈值来自你自己的正文**。`red-lines.default.json` 里的 2200-3800 字是一本生活流长篇的实测区间，换题材必须先 `calibrate` 再改。
+
+书目录、文件命名、正文格式的完整契约见 `core/output-contract.md`——`status` 和 `check` 都按这套契约读写，目录乱放脚本会盘不到。
 
 ## 建议的文件布局
 
